@@ -1,3 +1,4 @@
+use dioxus::desktop::{Config, WindowBuilder};
 use dioxus::prelude::*;
 
 const FAVICON: Asset = asset!("/assets/favicon.ico");
@@ -6,13 +7,21 @@ const HEADER_SVG: Asset = asset!("/assets/header.svg");
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
 fn main() {
-    dioxus::launch(App);
+    dioxus::LaunchBuilder::new()
+        .with_cfg(
+            Config::default()
+                .with_menu(None)
+                .with_window(WindowBuilder::new().with_title("Data viewer")),
+        )
+        .launch(App);
+    // dioxus::launch(App);
 }
 
 #[component]
 fn App() -> Element {
+    static CSS: Asset = asset!("/assets/main.css");
     rsx! {
-        h1 {"Data viewer"}
+        document::Stylesheet { href: CSS }
         LoadDataButton {file_path: "~"}
     }
 }
@@ -32,7 +41,7 @@ fn LoadDataButton(file_path: String) -> Element {
                         info!("No data loaded.")
                     }
                 },
-                if is_data_loaded() { "Load data file"}
+                if is_data_loaded() { "Loaded data from file {file_path}"}
                 else {
                     "Click to load data"
                 }
